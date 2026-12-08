@@ -78,7 +78,35 @@
       evidence.get(key).push(match);
       beats[indexOf.get(result.winner)] |= 1 << indexOf.get(result.loser);
     }
-    return { teams: data.teams, beats, evidence };
+    return { teams: data.teams, beats, evidence, rank: leagueRanks(data) };
+  }
+
+  function leagueRanks(data) {
+    const rows = new Map(data.teams.map((slug) => [slug, { slug, points: 0, difference: 0, scored: 0 }]));
+    for (const match of data.played) {
+      const home = rows.get(match.home);
+      const away = rows.get(match.away);
+      if (!home || !away) continue;
+      home.scored += match.homeGoals;
+      away.scored += match.awayGoals;
+      home.difference += match.homeGoals - match.awayGoals;
+      away.difference += match.awayGoals - match.homeGoals;
+      if (match.homeGoals > match.awayGoals) home.points += 3;
+      else if (match.awayGoals > match.homeGoals) away.points += 3;
+      else {
+        home.points += 1;
+        away.points += 1;
+      }
+    }
+    const table = [...rows.values()].sort(
+      (a, b) => b.points - a.points || b.difference - a.difference || b.scored - a.scored || a.slug.localeCompare(b.slug),
+    );
+    return new Map(table.map((row, index) => [row.slug, index]));
+  }
+
+  function startAtLeader(slugs, rank) {
+    const leader = slugs.reduce((best, slug, index) => (rank.get(slug) < rank.get(slugs[best]) ? index : best), 0);
+    return [...slugs.slice(leader), ...slugs.slice(0, leader)];
   }
 
   function cycleEdges(slugs) {
@@ -92,6 +120,7 @@
 
   function circleForSlugs(slugs, graph) {
     if (!slugs.every(Boolean) || !isBackedCycle(slugs, graph)) return null;
+    slugs = startAtLeader(slugs, graph.rank);
     const edges = cycleEdges(slugs).map((edge) => ({ ...edge, matches: graph.evidence.get(edgeKey(edge.from, edge.to)) }));
     return { slugs, edges };
   }
