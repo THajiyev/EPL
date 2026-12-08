@@ -449,6 +449,25 @@ a:focus-visible {
   margin-top: var(--space-2);
 }
 
+.toggle-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.toggle-button[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.toggle-button[aria-pressed="true"]::before {
+  content: "✓";
+}
+
 .actions [hidden] {
   display: none;
 }

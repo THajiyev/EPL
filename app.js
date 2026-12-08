@@ -22,6 +22,7 @@
     random: document.getElementById("random"),
     saveImage: document.getElementById("save-image"),
     copyImage: document.getElementById("copy-image"),
+    imageScores: document.getElementById("image-scores"),
     counter: document.getElementById("counter"),
     chain: document.getElementById("chain"),
     matchList: document.getElementById("match-list"),
@@ -512,6 +513,7 @@
       subtitle: `${seasonName(state.data.season)} · ${circle.slugs.length} of ${state.data.teams.length} teams${label}`,
       footer: link || "Results: openfootball · ESPN · Crests: Wikipedia",
       fileName: `circle-of-victory-${state.data.season}-${state.position + 1}.png`,
+      includeScores: elements.imageScores.getAttribute("aria-pressed") === "true",
     };
   }
 
@@ -580,6 +582,11 @@
     } catch {
       flashButton(elements.copyImage, "Couldn't copy");
     }
+  }
+
+  function toggleImageScores() {
+    const pressed = elements.imageScores.getAttribute("aria-pressed") === "true";
+    elements.imageScores.setAttribute("aria-pressed", String(!pressed));
   }
 
   function cell(className, lines) {
@@ -803,6 +810,7 @@
     elements.random.addEventListener("click", jumpRandom);
     elements.saveImage.addEventListener("click", saveImage);
     elements.copyImage.addEventListener("click", copyImage);
+    elements.imageScores.addEventListener("click", toggleImageScores);
     elements.themeToggle.addEventListener("click", toggleTheme);
     elements.matchList.addEventListener("toggle", fillMatchList);
     document.addEventListener("keydown", handleKeys);

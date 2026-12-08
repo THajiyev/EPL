@@ -179,7 +179,8 @@ const CircleSnapshot = (() => {
     await document.fonts?.ready;
     const images = await loadCrestImages(circle.slugs, crestUrls);
     const resultsTop = HEADER_HEIGHT + WIDTH + 24;
-    const height = resultsTop + 16 + ROW_HEIGHT * circle.edges.length + FOOTER_HEIGHT;
+    const footerTop = details.includeScores ? resultsTop + 16 + ROW_HEIGHT * circle.edges.length : HEADER_HEIGHT + WIDTH - 24;
+    const height = footerTop + FOOTER_HEIGHT;
     const canvas = document.createElement("canvas");
     canvas.width = WIDTH;
     canvas.height = height;
@@ -189,8 +190,8 @@ const CircleSnapshot = (() => {
     context.fillRect(0, 0, WIDTH, height);
     drawHeader(context, colors, details);
     drawRing(context, circle, images, colors, HEADER_HEIGHT);
-    drawResults(context, circle, colors, resultsTop);
-    drawFooter(context, colors, resultsTop + 16 + ROW_HEIGHT * circle.edges.length, details);
+    if (details.includeScores) drawResults(context, circle, colors, resultsTop);
+    drawFooter(context, colors, footerTop, details);
     return canvasToBlob(canvas);
   }
 
