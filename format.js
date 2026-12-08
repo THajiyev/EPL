@@ -3,7 +3,6 @@ const CircleFormat = (() => {
 
   const numberFormat = new Intl.NumberFormat("en-GB");
   const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const longDateFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   function formatCount(value) {
     return numberFormat.format(value);
@@ -17,11 +16,6 @@ const CircleFormat = (() => {
   function formatDate(iso) {
     const date = parseIsoDate(iso);
     return date ? `${date.getUTCDate()} ${SHORT_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}` : "date unknown";
-  }
-
-  function formatLongDate(iso) {
-    const date = parseIsoDate(iso);
-    return date ? longDateFormat.format(date) : "Date unknown";
   }
 
   function teamName(slug) {
@@ -42,5 +36,5 @@ const CircleFormat = (() => {
     return `${mine}–${theirs} ${home ? "H" : "A"}`;
   }
 
-  return { formatCount, formatDate, formatLongDate, teamName, scoreline, matchSummary, winnerScore };
+  return { formatCount, formatDate, teamName, scoreline, matchSummary, winnerScore };
 })();

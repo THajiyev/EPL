@@ -3,7 +3,7 @@
   const { loadCrests } = CircleCrests;
   const { createRing } = CircleRing;
   const { renderCircleImage } = CircleSnapshot;
-  const { formatCount, formatDate, formatLongDate, matchSummary, teamName, winnerScore } = CircleFormat;
+  const { formatCount, formatDate, matchSummary, teamName, winnerScore } = CircleFormat;
 
   const elements = {
     seasonSelect: document.getElementById("season-select"),
@@ -25,9 +25,6 @@
     imageScores: document.getElementById("image-scores"),
     counter: document.getElementById("counter"),
     chain: document.getElementById("chain"),
-    matchList: document.getElementById("match-list"),
-    matchCount: document.getElementById("match-count"),
-    matchGroups: document.getElementById("match-groups"),
   };
 
   const seasonData = new Map();
@@ -398,7 +395,6 @@
     if (data.teams.length > 24) throw new Error("This season has more teams than the search can handle.");
     state.data = data;
     state.graph = buildGraph(data);
-    renderMatchList();
     loadCrests(data.teams, rememberCrest);
     setLoading("Searching every subset of teams…", 0);
     const search = await fetchSeasonSearch(data.season, state.graph);
@@ -421,8 +417,6 @@
     ring.clear();
     state.data = null;
     renderStats([["Season", seasonName(season)], ["Status", fetchFailed ? "Unavailable" : "Error"]]);
-    elements.matchCount.textContent = "";
-    elements.matchGroups.replaceChildren();
     showEmpty(fetchFailed ? `Couldn't load results for ${seasonName(season)}. The data source may be down or missing this season. Pick another season.` : `Something went wrong: ${error.message}`);
   }
 
@@ -725,62 +719,6 @@
     state.pinnedEdge = index;
   }
 
-  function groupByDate(matches) {
-    const groups = new Map();
-    for (const match of [...matches].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)) {
-      if (!groups.has(match.date)) groups.set(match.date, []);
-      groups.get(match.date).push(match);
-    }
-    return groups;
-  }
-
-  function matchSide(className, text, isWinner) {
-    const side = document.createElement("span");
-    side.className = isWinner ? `${className} is-winner` : className;
-    side.textContent = text;
-    return side;
-  }
-
-  function matchRow(match) {
-    const row = document.createElement("li");
-    row.className = "match-row";
-    const winner = winsOf(match)?.winner;
-    row.append(
-      matchSide("match-home", teamName(match.home), winner === match.home),
-      matchSide("match-score", `${match.homeGoals}–${match.awayGoals}`, false),
-      matchSide("match-away", teamName(match.away), winner === match.away),
-    );
-    return row;
-  }
-
-  function dateGroup(date, matches) {
-    const section = document.createElement("section");
-    section.className = "match-day";
-    const heading = document.createElement("h3");
-    heading.textContent = formatLongDate(date);
-    const list = document.createElement("ul");
-    list.append(...matches.map(matchRow));
-    section.append(heading, list);
-    return section;
-  }
-
-  function renderMatchList() {
-    const { played } = state.data;
-    elements.matchCount.textContent = `(${formatCount(played.length)})`;
-    elements.matchGroups.replaceChildren();
-    if (elements.matchList.open) fillMatchList();
-  }
-
-  function fillMatchList() {
-    if (!state.data || elements.matchGroups.childElementCount > 0) return;
-    const groups = groupByDate(state.data.played);
-    if (groups.size === 0) {
-      elements.matchGroups.textContent = "No matches have been played yet.";
-      return;
-    }
-    elements.matchGroups.replaceChildren(...[...groups].map(([date, matches]) => dateGroup(date, matches)));
-  }
-
   function isTypingTarget(target) {
     return target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable);
   }
@@ -841,7 +779,6 @@
     elements.copyImage.addEventListener("click", copyImage);
     elements.imageScores.addEventListener("click", toggleImageScores);
     elements.themeToggle.addEventListener("click", toggleTheme);
-    elements.matchList.addEventListener("toggle", fillMatchList);
     document.addEventListener("keydown", handleKeys);
     document.addEventListener("visibilitychange", refreshIfStale);
     document.addEventListener("click", () => state.pinnedEdge !== null && hideTooltip());

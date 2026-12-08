@@ -93,7 +93,6 @@ select {
 }
 
 .label,
-.match-day h3,
 .stats dt,
 .results-table th {
   font-family: var(--font-mono);
@@ -553,70 +552,6 @@ a:focus-visible {
 .results-table tbody tr.is-active .col-index {
   color: var(--accent);
   font-weight: 500;
-}
-
-.matches {
-  margin-top: var(--space-6);
-  border-top: 2px solid var(--ink);
-}
-
-.matches summary {
-  padding: var(--space-2) 0;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.match-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.match-groups {
-  column-width: 360px;
-  column-gap: var(--space-6);
-  padding-bottom: var(--space-2);
-}
-
-.match-day {
-  break-inside: avoid;
-  padding-bottom: var(--space-2);
-}
-
-.match-day h3 {
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--rule);
-}
-
-.match-day ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.match-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-  align-items: center;
-  min-height: 32px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 14px;
-  line-height: 16px;
-}
-
-.match-home {
-  text-align: right;
-}
-
-.match-score {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.is-winner {
-  font-weight: 600;
 }
 
 .footer {
